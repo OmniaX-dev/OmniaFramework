@@ -33,7 +33,13 @@ namespace ogfx
 				FocusManager(Window& window);
 				bool requestFocus(Widget& widget, Widget& root);
 				bool requestFocus(Widget& widget);
-				Widget* focusNext(void);
+				// Moves the focus to the next (or previous) widget with a tab index, among
+				// the visible, enabled ones of the current tab group: the topmost modal
+				// SubWindow if there is one, otherwise the focused widget's group.
+				Widget* focusNext(bool backwards = false);
+				inline Widget* focusPrevious(void) { return focusNext(true); }
+				// The nearest ancestor of the widget that is a tab group (nullptr: none).
+				static Widget* getTabGroupOf(const Widget& widget);
 
 				bool registerTabIndex(Widget& widget, i32 index);
 				void unregisterTabIndex(Widget& widget);
@@ -44,6 +50,10 @@ namespace ogfx
 
 				inline Widget* getFocused(void) { return m_focused; }
 				OSTD_BOOL_PARAM_GETSET_E(TabNavigation, m_tabNavigationEnabled);
+
+			private:
+				// The widget and all its ancestors are visible and enabled.
+				static bool is_reachable(const Widget& widget);
 
 			private:
 				Window& m_window;

@@ -47,6 +47,8 @@ namespace ogfx
 				void applyTheme(const ostd::Stylesheet& theme) override;
 				void onDraw(ogfx::BasicRenderer2D& gfx) override;
 				void onMouseReleased(const Event& event) override;
+				// When focused (enableFocus()): Up / Down pick the previous / next item.
+				void onKeyPressed(const Event& event) override;
 				void onUpdate(void) override;
 				void handleSignal(ostd::Signal& signal) override;
 				inline ContextMenu::Entry getSelectedEntry(void) const { return m_selectedEntry; }

@@ -20,6 +20,7 @@
 
 #include "FocusManager.hpp"
 #include "Window.hpp"
+#include "widgets/SubWindow.hpp"
 #include "../utils/Keycodes.hpp"
 
 namespace ogfx
@@ -84,42 +85,76 @@ namespace ogfx
 			return true;
 		}
 
-		Widget* FocusManager::focusNext(void)
+		Widget* FocusManager::getTabGroupOf(const Widget& widget)
+		{
+			const Widget* w = widget.getParent();
+			while (w != nullptr)
+			{
+				if (w->isTabGroupEnabled())
+					return const_cast<Widget*>(w);
+				w = w->getParent();
+			}
+			return nullptr;
+		}
+
+		bool FocusManager::is_reachable(const Widget& widget)
+		{
+			const Widget* w = &widget;
+			while (w != nullptr)
+			{
+				if (w->isInvalid() || !w->isVisible() || !w->isEnabled())
+					return false;
+				if (w->isRootChild())
+					return true;
+				w = w->getParent();
+			}
+			return true;
+		}
+
+		Widget* FocusManager::focusNext(bool backwards)
 		{
 			if (m_tabIndexMap.empty())
 				return nullptr;
 
-			i32 startIndex = -1, smallest = i32Range::max();
-			if (m_focused)
-				startIndex = m_focused->m_tabIndex;
-			i32 nextIndex = i32Range::max();
-			Widget* nextPtr = nullptr;
-			Widget* smallestPtr = nullptr;
+			// The group Tab moves in.
+			Widget* scope = nullptr;
+			if (SubWindow* modal = m_window.getModalSubWindow())
+				scope = modal;
+			else if (m_focused)
+				scope = getTabGroupOf(*m_focused);
 
+			const bool focusedInScope = m_focused && m_tabIndexMap.count(m_focused) > 0 && getTabGroupOf(*m_focused) == scope;
+			const i32 current = focusedInScope ? m_focused->m_tabIndex : (backwards ? i32Range::max() : i32Range::min());
+
+			// Next: the smallest index after the current one, wrapping to the smallest.
+			// Previous: the largest index before it, wrapping to the largest.
+			Widget* step = nullptr;
+			Widget* wrap = nullptr;
 			for (auto&[wptr, index] : m_tabIndexMap)
 			{
-				if (index < smallest)
+				if (wptr == nullptr || wptr == m_focused || !wptr->isFocusEnabled())
+					continue;
+				if (getTabGroupOf(*wptr) != scope || !is_reachable(*wptr))
+					continue;
+				if (!backwards)
 				{
-					smallest = index;
-					smallestPtr = wptr;
+					if (index > current && (!step || index < step->m_tabIndex))
+						step = wptr;
+					if (!wrap || index < wrap->m_tabIndex)
+						wrap = wptr;
 				}
-				if (index > startIndex && index < nextIndex)
+				else
 				{
-					nextIndex = index;
-					nextPtr = wptr;
+					if (index < current && (!step || index > step->m_tabIndex))
+						step = wptr;
+					if (!wrap || index > wrap->m_tabIndex)
+						wrap = wptr;
 				}
 			}
 
-			Widget*  w = nullptr;
-			if (!nextPtr)
-			{
-				if (!smallestPtr)
-					return nullptr;
-				w = smallestPtr;
-			}
-			else
-				w = nextPtr;
-
+			Widget* w = step ? step : wrap;
+			if (!w)
+				return nullptr;
 			requestFocus(*w);
 			return w;
 		}
@@ -152,7 +187,7 @@ namespace ogfx
 		void FocusManager::onKeyReleased(const Event& event)
 		{
 			if (isTabNavigationEnabled() && event.keyboard->keyCode == KeyCode::Tab)
-				focusNext();
+				focusNext(event.keyboard->modifiers.anyShift());
 			else if (event.keyboard->keyCode == KeyCode::Space || event.keyboard->keyCode == KeyCode::Return || event.keyboard->keyCode == KeyCode::Return2 || event.keyboard->keyCode == KeyCode::KpEnter)
 			{
 				if (!m_focused)

@@ -298,6 +298,10 @@ namespace ogfx
 				inline void setRootChild(void) { m_rootChild = true; }
 				inline virtual bool isInvalid(void) const override { return ostd::Object::isInvalid() || (m_parent == nullptr && !m_rootChild); }
 				OSTD_BOOL_PARAM_GETSET_E(Focus, m_allowFocus);
+				// A tab group scopes Tab navigation: Tab only moves the focus between
+				// widgets whose nearest tab group ancestor is the same. SubWindows are
+				// tab groups by default.
+				OSTD_BOOL_PARAM_GETSET_E(TabGroup, m_tabGroup);
 				OSTD_BOOL_PARAM_GETSET_E(StopEvents, m_stopEvents);
 				OSTD_BOOL_PARAM_GETSET_E(DragAndDrop, m_acceptDragAndDrop);
 				OSTD_BOOL_PARAM_GETSET_E(Background, m_showBackground);
@@ -380,6 +384,7 @@ namespace ogfx
 				bool m_childrenSuspended { false };
 				bool m_mouseInside { false };
 				bool m_allowFocus { true };
+				bool m_tabGroup { false };
 				bool m_enabled { true };
 				bool m_stopEvents { true };
 				bool m_clipContents { true };

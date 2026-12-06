@@ -321,7 +321,9 @@ namespace ogfx
 			setMaxLength(getThemeValue<i32>(theme, "macLength", getMaxLength()));
 			setTextPadding(getThemeValue<f32>(theme, "textPaddingLeft", getTextPadding().left),
 							  getThemeValue<f32>(theme, "textPaddingRight", getTextPadding().right));
-			String mask = getThemeValue<String>(theme, "characterMask", String(""));
+			// Without a "characterMask" in the theme, the one set in code stays.
+			const String currentMask = hasCharacterMask() ? String(std::string(1, m_charMask)) : String("");
+			String mask = getThemeValue<String>(theme, "characterMask", currentMask);
 			if (mask.len() != 1)
 				clearCharacterMask();
 			else

@@ -35,6 +35,8 @@ namespace ogfx
 			setStylesheetCategoryName("combo");
 			connectSignal(ostd::BuiltinSignals::MouseReleased);
 			connectSignal(ostd::BuiltinSignals::MouseMoved);
+			// Picking an item selects it even when no item callback is set.
+			setItemCallback(nullptr);
 			validate();
 			return *this;
 		}
@@ -153,6 +155,26 @@ namespace ogfx
 				Vec2 anchor = getGlobalPosition() + Vec2 { 0, geth() };
 				getWindow().showContextMenu(m_menu, anchor);
 			}
+		}
+
+		void ComboBox::onKeyPressed(const Event& event)
+		{
+			if (event.keyboard == nullptr || m_menu.entries.empty())
+				return;
+			const i32 key = event.keyboard->keyCode;
+			if (key != KeyCode::Up && key != KeyCode::Down)
+				return;
+			i32 index = -1;
+			for (i32 i = 0; i < cast<i32>(m_menu.entries.size()); i++)
+			{
+				if (m_menu.entries[i].id == m_selectedEntry.id)
+					index = i;
+			}
+			const i32 next = std::clamp(index + (key == KeyCode::Down ? 1 : -1), 0, cast<i32>(m_menu.entries.size()) - 1);
+			if (next == index)
+				return;
+			if (m_menu.onActivate)
+				m_menu.onActivate(m_menu.entries[next]);
 		}
 
 		void ComboBox::onUpdate(void)

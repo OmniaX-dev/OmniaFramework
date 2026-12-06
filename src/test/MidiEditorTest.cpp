@@ -81,14 +81,16 @@ class TestWindow : public Window
 			m_pianoRollEditor.getStyle().enableShowNoteNamesOnKeys(true);
 			// if (!m_pianoRollEditor.loadProject("./audio/Chopin Nocturne No. 20 in C#m.pianoproj"))
 			//     out().fg("red").p("[PianoRollEditor] Failed to load project").reset().nl();
-			if (m_pianoRollEditor.loadVoice("./audio/Chopin Nocturne Op. 48 No. 1 in Cm.mid", Colors::Transparent, "") == (u32)-1)
-				out().fg("red").p("[PianoRoll] Failed to load ./audio/Chopin Nocturne Op. 48 No. 1 in Cm.mid").reset().nl();
+			if (m_pianoRollEditor.loadVoice("./audio/prelude_lh.mid", Colors::Blue, "LH") == (u32)-1)
+				out().fg("red").p("[PianoRoll] Failed to load ./audio/prelude_lh.mid").reset().nl();
+			if (m_pianoRollEditor.loadVoice("./audio/prelude_rh.mid", Colors::Green, "RH") == (u32)-1)
+				out().fg("red").p("[PianoRoll] Failed to load ./audio/prelude_rh.mid").reset().nl();
 			// if (m_pianoRollEditor.loadVoice("./audio/lh.mid", Colors::Blue, "LH") == (u32)-1)
 			//     out().fg("red").p("[PianoRoll] Failed to load ./audio/lh.mid").reset().nl();
 			// if (m_pianoRollEditor.loadVoice("./audio/rh.mid", Colors::Green, "RH") == (u32)-1)
 			//     out().fg("red").p("[PianoRoll] Failed to load ./audio/rh.mid").reset().nl();
-			if (!m_pianoRollEditor.loadAudio("./audio/Chopin Nocturne Op. 48 No. 1 in Cm.mp3"))
-				out().fg("red").p("[PianoRollEditor] Failed to load ./audio/Chopin Nocturne Op. 48 No. 1 in Cm.mp3").reset().nl();
+			// if (!m_pianoRollEditor.loadAudio("./audio/Chopin Nocturne Op. 48 No. 1 in Cm.mp3"))
+			//     out().fg("red").p("[PianoRollEditor] Failed to load ./audio/Chopin Nocturne Op. 48 No. 1 in Cm.mp3").reset().nl();
 			m_pianoRollEditor.setMusicKey(ostd::MidiParser::eMusicKey::CMinor);
 
 			m_controlPanel.addThemeID("piano_roll_control_panel");

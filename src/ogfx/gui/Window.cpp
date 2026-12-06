@@ -1383,8 +1383,8 @@ namespace ogfx
 			{
 				evt.keyboard = (ogfx::KeyEventData*)signal.userData;
 				evt.__original_signal_id = ostd::BuiltinSignals::KeyReleased;
-				// Tab could move the focus out of a modal window.
-				if (l_focusedAcceptsKeys() && !(modal && evt.keyboard->keyCode == KeyCode::Tab))
+				// Tab moves within the modal window's tab group (and can bring the focus into it).
+				if (evt.keyboard->keyCode == KeyCode::Tab || l_focusedAcceptsKeys())
 					m_focusManager.onKeyReleased(evt);
 				if (!modal)
 				{

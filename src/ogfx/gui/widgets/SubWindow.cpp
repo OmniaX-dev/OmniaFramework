@@ -46,6 +46,7 @@ namespace ogfx
 			setTypeName("ogfx::gui::SubWindow");
 			setStylesheetCategoryName("subwindow");
 			disableFocus();
+			enableTabGroup();
 			enableStopEvents();
 			// Defaults for windows without a "subwindow" theme section.
 			enableBackground();
