@@ -88,7 +88,7 @@ case "$(uname -s)" in
 		pacman -Syuu --noconfirm
 		pacman -S --noconfirm --needed base-devel git mingw-w64-ucrt-x86_64-clang mingw-w64-ucrt-x86_64-gdb mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-make \
 								   	   mingw-w64-ucrt-x86_64-boost mingw-w64-ucrt-x86_64-sdl3 mingw-w64-ucrt-x86_64-sdl3-image mingw-w64-ucrt-x86_64-sdl3-ttf \
-								       mingw-w64-ucrt-x86_64-fluidsynth mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-python
+								       mingw-w64-ucrt-x86_64-fluidsynth mingw-w64-ucrt-x86_64-rtmidi mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-python
 		setup_shader_tools
 		;;
 	Linux) # Linux ======================================================================================================
@@ -96,17 +96,17 @@ case "$(uname -s)" in
 		case "$pkgmgr" in
 			pacman) # Arch Based ========================================================================================
 				sudo pacman -Syu --noconfirm
-				sudo pacman -S --noconfirm --needed base-devel clang gdb cmake make boost sdl3 sdl3_image sdl3_ttf fluidsynth pkgconf libxcb ncurses python
+				sudo pacman -S --noconfirm --needed base-devel clang gdb cmake make boost sdl3 sdl3_image sdl3_ttf fluidsynth rtmidi pkgconf libxcb ncurses python
 				;;
 			apt) # Debian Based =========================================================================================
 				sudo apt update -y && sudo apt upgrade -y
 				sudo apt install -y build-essential dkms linux-headers-$(uname -r) clang gdb make cmake libssl-dev libboost-all-dev libsdl3-dev libsdl3-image-dev \
-									libsdl3-ttf-dev libxcb-randr0-dev libfluidsynth-dev pkg-config libxcb1-dev libncurses-dev python3
+									libsdl3-ttf-dev libxcb-randr0-dev libfluidsynth-dev librtmidi-dev pkg-config libxcb1-dev libncurses-dev python3
 				;;
 			dnf) # Fedora ===============================================================================================
 				sudo dnf update -y
 				sudo dnf install -y gcc gcc-c++ make clang gdb cmake clang-tools-extra boost boost-devel SDL3 SDL3_image SDL3_ttf SDL3-devel SDL3_image-devel \
-									SDL3_ttf-devel fluidsynth-devel pkg-config libxcb-devel ncurses-devel python3
+									SDL3_ttf-devel fluidsynth-devel rtmidi-devel pkg-config libxcb-devel ncurses-devel python3
 				;;
 			*)
 				echo "Unsupported distro. Supported distros are: Arch, EndeavourOS, Garuda, Manjaro, Ubuntu, Mint, Debian, Fedora."
@@ -117,7 +117,7 @@ case "$(uname -s)" in
 		;;
 	Darwin) # macOS =====================================================================================================
 		ensure_brew
-		brew install git llvm cmake make boost sdl3 sdl3_image sdl3_ttf pkg-config fluidsynth
+		brew install git llvm cmake make boost sdl3 sdl3_image sdl3_ttf pkg-config fluidsynth rtmidi
 		# GDB doesn't support Apple Silicon (use lldb there); install it on Intel Macs only
 		if [[ "$(uname -m)" == "x86_64" ]]; then
 			brew install gdb

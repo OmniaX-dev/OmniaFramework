@@ -36,7 +36,7 @@ Then install the dependencies, either with the build script:
 or by hand:
 
 ```bash
-pacman -S --needed base-devel git mingw-w64-ucrt-x86_64-clang mingw-w64-ucrt-x86_64-gdb mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-make mingw-w64-ucrt-x86_64-boost mingw-w64-ucrt-x86_64-sdl3 mingw-w64-ucrt-x86_64-sdl3-image mingw-w64-ucrt-x86_64-sdl3-ttf mingw-w64-ucrt-x86_64-fluidsynth mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-python
+pacman -S --needed base-devel git mingw-w64-ucrt-x86_64-clang mingw-w64-ucrt-x86_64-gdb mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-make mingw-w64-ucrt-x86_64-boost mingw-w64-ucrt-x86_64-sdl3 mingw-w64-ucrt-x86_64-sdl3-image mingw-w64-ucrt-x86_64-sdl3-ttf mingw-w64-ucrt-x86_64-fluidsynth mingw-w64-ucrt-x86_64-rtmidi mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-python
 ```
 
 > **NOTE**: `./build dependencies` also sets up the tools needed to [rebuild the shaders](#rebuilding-the-shaders). Normal builds don't need them; add `-v SKIP_SHADER_TOOLS=true` to skip that step.
@@ -66,21 +66,21 @@ cd OmniaFramework
 - **<u>Arch Linux</u>**
 
 ```bash
-sudo pacman -S --needed base-devel clang gdb cmake make boost sdl3 sdl3_image sdl3_ttf fluidsynth pkgconf libxcb ncurses python
+sudo pacman -S --needed base-devel clang gdb cmake make boost sdl3 sdl3_image sdl3_ttf fluidsynth rtmidi pkgconf libxcb ncurses python
 ```
 
 - **<u>Ubuntu</u>**
 
 ```bash
 sudo apt update && sudo apt upgrade
-sudo apt install build-essential dkms clang gdb make cmake libssl-dev libboost-all-dev libsdl3-dev libsdl3-image-dev libsdl3-ttf-dev libxcb-randr0-dev libfluidsynth-dev pkg-config libxcb1-dev libncurses-dev python3
+sudo apt install build-essential dkms clang gdb make cmake libssl-dev libboost-all-dev libsdl3-dev libsdl3-image-dev libsdl3-ttf-dev libxcb-randr0-dev libfluidsynth-dev librtmidi-dev pkg-config libxcb1-dev libncurses-dev python3
 ```
 
 - **<u>Fedora</u>**
 
 ```bash
 sudo dnf update
-sudo dnf install gcc gcc-c++ make clang gdb cmake clang-tools-extra boost boost-devel SDL3 SDL3_image SDL3_ttf SDL3-devel SDL3_image-devel SDL3_ttf-devel fluidsynth-devel pkg-config libxcb-devel ncurses-devel python3
+sudo dnf install gcc gcc-c++ make clang gdb cmake clang-tools-extra boost boost-devel SDL3 SDL3_image SDL3_ttf SDL3-devel SDL3_image-devel SDL3_ttf-devel fluidsynth-devel rtmidi-devel pkg-config libxcb-devel ncurses-devel python3
 ```
 
 > **NOTE**: For other Linux distros, you need to install the same dependencies through your package manager.
@@ -130,7 +130,7 @@ eval "$(/usr/local/bin/brew shellenv)"
 Then install the dependencies (`gdb` is only available on Intel Macs; Apple Silicon uses `lldb`, which comes with the Xcode command line tools):
 
 ```bash
-brew install git llvm cmake make boost sdl3 sdl3_image sdl3_ttf pkg-config fluidsynth
+brew install git llvm cmake make boost sdl3 sdl3_image sdl3_ttf pkg-config fluidsynth rtmidi
 ```
 
 ##### Step 2: Build OmniaFramework

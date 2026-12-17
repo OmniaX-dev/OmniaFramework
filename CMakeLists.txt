@@ -87,6 +87,7 @@ list(APPEND OSND_SOURCE_FILES
 	${CMAKE_CURRENT_LIST_DIR}/src/osnd/audio/AudioPlayer.cpp
 	${CMAKE_CURRENT_LIST_DIR}/src/osnd/resources/UprightPianoKWSF.cpp
 	${CMAKE_CURRENT_LIST_DIR}/src/osnd/midi/MidiSynth.cpp
+	${CMAKE_CURRENT_LIST_DIR}/src/osnd/midi/MidiInput.cpp
 )
 list(APPEND OGFX_SOURCE_FILES
 	# gui
@@ -367,6 +368,49 @@ if(NOT _fluid_found)
 endif()
 
 target_link_libraries(${OMNIA_SND_LIB} PUBLIC fluidsynth::fluidsynth)
+
+# RtMidi (live MIDI input: src/osnd/midi/MidiInput.cpp): the system's, or a bundled static copy.
+option(PROJ_SYSTEM_RTMIDI "Prefer the system RtMidi" ON)
+
+set(_rtmidi_found FALSE)
+
+if(PROJ_SYSTEM_RTMIDI)
+    find_package(PkgConfig QUIET)
+    if(PKG_CONFIG_FOUND)
+        pkg_check_modules(RTMIDI_PC QUIET IMPORTED_TARGET rtmidi>=4.0)
+        if(RTMIDI_PC_FOUND)
+            add_library(omnia_rtmidi ALIAS PkgConfig::RTMIDI_PC)
+            set(_rtmidi_found TRUE)
+            message(STATUS "RtMidi: system (pkg-config) ${RTMIDI_PC_VERSION}")
+        endif()
+    endif()
+endif()
+
+if(NOT _rtmidi_found)
+    message(STATUS "RtMidi: building bundled static copy")
+    include(FetchContent)
+
+    block()
+        set(CMAKE_POLICY_DEFAULT_CMP0077 NEW)   # let plain set() override option()
+        set(BUILD_SHARED_LIBS OFF)
+        set(CMAKE_POSITION_INDEPENDENT_CODE ON) # linked into libosnd
+        set(RTMIDI_BUILD_TESTING OFF)
+        set(RTMIDI_API_JACK OFF)
+
+        FetchContent_Declare(rtmidi
+            GIT_REPOSITORY https://github.com/thestk/rtmidi.git
+            GIT_TAG        6.0.0
+            GIT_SHALLOW    TRUE
+            EXCLUDE_FROM_ALL
+        )
+        FetchContent_MakeAvailable(rtmidi)
+    endblock()
+
+    add_library(omnia_rtmidi ALIAS rtmidi)
+endif()
+
+# (PRIVATE: no public header includes RtMidi's)
+target_link_libraries(${OMNIA_SND_LIB} PRIVATE omnia_rtmidi)
 
 target_link_libraries(${OMNIA_SND_LIB} PUBLIC ${OMNIA_STD_LIB})
 target_link_libraries(${OMNIA_GFX_LIB} PUBLIC ${OMNIA_STD_LIB})
